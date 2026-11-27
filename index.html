@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sky Buddies: Cloud Patrol — Free 3D Cartoon Plane Shooter</title>
+  <meta name="description" content="Fly with a bear pilot through candy clouds in Sky Buddies: Cloud Patrol. Drag to steer, auto-fire candy cannons, evolve your plane through five ranks, grab laser, homing, plasma and frost bullet orbs, and down five rotating airship bosses. Free 3D cartoon plane shooter, no download." />
+  <meta name="keywords" content="sky buddies, cloud patrol, plane shooter, vertical shooter, cartoon airplane game, free browser game, 3D shooter, boss battle, 飞机大战, 天空小队, 云海巡航, 卡通飞机游戏, 免费网页游戏, 打飞机" />
+  <meta name="theme-color" content="#8fd4f0" />
+  <meta name="author" content="Pipy Games" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://pipygames.com/games/sky-buddies/" />
+
+  <meta property="og:type" content="game" />
+  <meta property="og:site_name" content="Pipy Games" />
+  <meta property="og:url" content="https://pipygames.com/games/sky-buddies/" />
+  <meta property="og:title" content="Sky Buddies: Cloud Patrol — Free 3D Cartoon Plane Shooter" />
+  <meta property="og:description" content="Drag a bear pilot through candy clouds, evolve your plane through five ranks, swap guns with bullet orbs and down five pirate flagships. Free in your browser." />
+  <meta property="og:image" content="https://pipygames.com/games/sky-buddies/assets/images/thumbnail.webp" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sky Buddies: Cloud Patrol — Free 3D Cartoon Plane Shooter" />
+  <meta name="twitter:description" content="A bear pilot, candy cannons and a sky full of animal aces. Play free in your browser." />
+  <meta name="twitter:image" content="https://pipygames.com/games/sky-buddies/assets/images/thumbnail.webp" />
+
+  <link rel="icon" href="assets/images/sprites/emblem.webp" type="image/webp" />
+  <link rel="apple-touch-icon" href="assets/images/sprites/emblem.webp" />
+  <link rel="preload" as="image" href="assets/images/keyart.webp" />
+  <link rel="preload" as="font" href="assets/images/bungee-latin.woff2" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="src/sdk/sdk-styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Sky Buddies: Cloud Patrol",
+    "url": "https://pipygames.com/games/sky-buddies/",
+    "description": "A free 3D cartoon vertical plane shooter. Drag a bear pilot through candy clouds, evolve the plane through five ranks, pick up laser, homing, plasma and frost bullet orbs, and battle five rotating pirate flagships.",
+    "genre": ["Arcade", "Shooter", "Casual"],
+    "gameGenre": "Vertical plane shooter",
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web browser",
+    "inLanguage": "en, zh",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three.module.js"
+      }
+    }
+  </script>
+  <script src="src/sdk/sdk.config.js"></script>
+  <script src="src/sdk/gamesdk.js"></script>
+  <script src="lib/qrcode.min.js"></script>
+</head>
+
+<body>
+  <div id="app">
+    <!-- ==================== DESKTOP SKY BACKDROP ==================== -->
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop-sun"></div>
+      <div class="backdrop-rays"></div>
+      <div class="backdrop-cloud backdrop-cloud--a"></div>
+      <div class="backdrop-cloud backdrop-cloud--b"></div>
+      <div class="backdrop-cloud backdrop-cloud--c"></div>
+      <div class="backdrop-cloud backdrop-cloud--d"></div>
+      <div class="backdrop-grain"></div>
+    </div>
+
+    <!-- ==================== PORTRAIT GAME FRAME ==================== -->
+    <div id="frame">
+      <div class="frame-sky" aria-hidden="true">
+        <div class="sky-gradient"></div>
+        <div class="sky-sun"></div>
+        <div class="sky-rays"></div>
+        <div class="sky-cloud sky-cloud--1"></div>
+        <div class="sky-cloud sky-cloud--2"></div>
+        <div class="sky-cloud sky-cloud--3"></div>
+        <div class="sky-cloud sky-cloud--4"></div>
+        <div class="sky-cloud sky-cloud--5"></div>
+        <div class="sky-cloud sky-cloud--6"></div>
+        <div class="sky-haze"></div>
+        <div class="sky-grain"></div>
+      </div>
+
+      <canvas id="stage" aria-label="Sky Buddies flight view"></canvas>
+      <div id="markers" aria-hidden="true"></div>
+      <div id="danger-vignette" aria-hidden="true"></div>
+
+      <!-- ==================== SPLASH / LOADING ==================== -->
+      <section id="loading" class="screen loading-screen step-site" role="status" aria-live="polite" aria-label="Sky Buddies is loading">
+        <div class="loading-sky" aria-hidden="true">
+          <div class="loading-sun"></div>
+          <div class="loading-cloud lc1"></div>
+          <div class="loading-cloud lc2"></div>
+          <div class="loading-cloud lc3"></div>
+          <div class="loading-cloud lc4"></div>
+        </div>
+
+        <div class="loading-top">
+          <span class="loading-site" id="loading-site">pipygames.com</span>
+          <span class="loading-health" id="loading-health" data-i18n="loading_health">HEALTH ADVISORY · Play in moderation. Rest your eyes every 30 minutes.</span>
+        </div>
+
+        <div class="loading-brand">
+          <div class="loading-emblem"><img src="assets/images/sprites/emblem.webp" alt="" data-art="emblem" /></div>
+          <p class="loading-presents" data-i18n="brand_presents">PIPY GAMES PRESENTS</p>
+          <h1 class="loading-wordmark" data-i18n="brand_name">SKY BUDDIES</h1>
+          <p class="loading-submark" data-i18n="brand_sub">CLOUD PATROL</p>
+        </div>
+
+        <div class="loading-runway" aria-hidden="true">
+          <div class="loading-puffs" id="loader-puffs">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="loading-plane" id="loading-plane">
+            <img src="assets/images/sprites/player.webp" alt="" data-art="player" />
+            <span class="loading-prop"></span>
+          </div>
+        </div>
+
+        <div class="loading-card">
+          <h2 class="loading-title" id="loading-title" data-i18n="loading_title">PREPARING FOR TAKEOFF</h2>
+          <p class="loading-desc" id="loading-sub" data-i18n="loading_sub">Warming up the propeller and fluffing the clouds</p>
+          <div class="loading-meter">
+            <div class="loading-bar"><i id="loading-fill"></i><span class="loading-shine"></span></div>
+            <span class="loading-pct" id="loading-pct">0%</span>
+          </div>
+          <p class="loading-tip" id="loading-tip" data-i18n="loading_tip">Tip: hold and drag anywhere in the sky to steer. Your guns fire automatically.</p>
+        </div>
+
+        <div class="loading-footer">
+          <span class="loading-dot"></span>
+          <span data-i18n="loading_health_short">Take a break every 30 minutes</span>
+        </div>
+      </section>
+
+      <!-- ==================== MAIN MENU ==================== -->
+      <section id="screen-menu" class="screen menu-screen hidden" aria-label="Sky Buddies main menu">
+        <div class="menu-bg" aria-hidden="true">
+          <img src="assets/images/keyart.webp" alt="" class="menu-keyart" data-art="keyart" />
+          <div class="menu-wash"></div>
+          <div class="menu-clouds">
+            <span class="mc mc1"></span><span class="mc mc2"></span><span class="mc mc3"></span><span class="mc mc4"></span>
+          </div>
+          <div class="menu-glint"></div>
+        </div>
+
+        <header class="menu-top">
+          <button type="button" id="btn-sound-menu" class="icon-btn glass" data-i18n-title="menu_sound_on" aria-label="Sound">
+            <svg class="ico ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5v3a1.5 1.5 0 0 0 1.5 1.5H8l4.2 3.2a1 1 0 0 0 1.6-.8V6.6a1 1 0 0 0-1.6-.8L8 9H5.5A1.5 1.5 0 0 0 4 10.5Z"/><path d="M16 9.2a4 4 0 0 1 0 5.6"/><path d="M18.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
+            <svg class="ico ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5v3A1.5 1.5 0 0 0 5.5 15H8l4.2 3.2a1 1 0 0 0 1.6-.8V6.6a1 1 0 0 0-1.6-.8L8 9H5.5A1.5 1.5 0 0 0 4 10.5Z"/><path d="m16.5 9.5 5 5m0-5-5 5"/></svg>
+          </button>
+          <div class="menu-best-card">
+            <span class="menu-best-label" data-i18n="menu_best">BEST SCORE</span>
+            <strong class="menu-best-value" id="menu-best">0</strong>
+            <span class="menu-best-wave"><span data-i18n="menu_best_wave">BEST WAVE</span> <b id="menu-best-wave">—</b></span>
+          </div>
+        </header>
+
+        <div class="menu-brand">
+          <div class="menu-emblem"><img src="assets/images/sprites/emblem.webp" alt="Sky Buddies emblem" data-art="emblem" /></div>
+          <p class="menu-presents" data-i18n="brand_presents">PIPY GAMES PRESENTS</p>
+          <h1 class="menu-title"><span class="menu-title-main" data-i18n="brand_name">SKY BUDDIES</span></h1>
+          <p class="menu-subtitle"><span data-i18n="brand_sub">CLOUD PATROL</span></p>
+          <div class="menu-badge"><span class="menu-badge-dot"></span><span data-i18n="menu_badge">SQUADRON READY</span></div>
+        </div>
+
+        <div class="menu-bottom">
+          <p class="menu-hint"><span class="hint-hand" aria-hidden="true"></span><span data-i18n="menu_hint">Hold &amp; drag to fly · guns fire automatically</span></p>
+          <button type="button" id="btn-play" class="btn btn-primary btn-wide btn-play">
+            <span class="btn-glint" aria-hidden="true"></span>
+            <span class="btn-label" data-i18n="menu_play">TAKE OFF</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6 14.1 9l6.3 2.4c.7.3.7 1.3 0 1.6L14.1 15 12 21.4a.6.6 0 0 1-1.1 0L8.8 15 2.5 12.6c-.7-.3-.7-1.3 0-1.6L8.8 9 10.9 2.6a.6.6 0 0 1 1.1 0Z"/></svg>
+          </button>
+          <div class="menu-secondary">
+            <button type="button" id="btn-how" class="btn btn-mint menu-mini">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19v15H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M8 8h7M8 12h5"/></svg>
+              <span data-i18n="menu_how">HOW TO PLAY</span>
+            </button>
+            <button type="button" id="btn-settings" class="btn btn-sky menu-mini">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 13.4a7.9 7.9 0 0 0 0-2.8l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.4-1.4L14.3 2h-4l-.4 2.2a7.6 7.6 0 0 0-2.4 1.4l-2.3-.9-2 3.4 2 1.5a7.9 7.9 0 0 0 0 2.8l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.4 1.4l.4 2.2h4l.4-2.2a7.6 7.6 0 0 0 2.4-1.4l2.3.9 2-3.4Z"/></svg>
+              <span data-i18n="menu_settings">SETTINGS</span>
+            </button>
+            <button type="button" id="btn-share" class="btn btn-coral menu-mini">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.4 10.8 6.7-3.9m-6.7 6.3 6.7 3.9"/></svg>
+              <span data-i18n="menu_share">SHARE</span>
+            </button>
+          </div>
+          <p class="menu-controls" data-i18n="menu_controls">WASD / ARROWS also fly</p>
+          <p class="menu-footer" data-i18n="menu_footer">Free to play · No download</p>
+        </div>
+      </section>
+
+      <!-- ==================== HUD ==================== -->
+      <div id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-score-card">
+            <span class="hud-label" data-i18n="hud_score">SCORE</span>
+            <strong class="hud-score" id="hud-score">0</strong>
+            <span class="hud-best"><span data-i18n="hud_best">BEST</span> <b id="hud-best">0</b></span>
+          </div>
+          <div class="hud-wave-pill">
+            <span class="hud-wave-label" data-i18n="hud_wave">WAVE</span>
+            <b id="hud-wave">1</b>
+          </div>
+          <div class="hud-buttons">
+            <button type="button" id="btn-sound-hud" class="icon-btn glass" data-i18n-title="hud_sound" aria-label="Sound">
+              <svg class="ico ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5v3a1.5 1.5 0 0 0 1.5 1.5H8l4.2 3.2a1 1 0 0 0 1.6-.8V6.6a1 1 0 0 0-1.6-.8L8 9H5.5A1.5 1.5 0 0 0 4 10.5Z"/><path d="M16 9.2a4 4 0 0 1 0 5.6"/><path d="M18.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
+              <svg class="ico ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5v3A1.5 1.5 0 0 0 5.5 15H8l4.2 3.2a1 1 0 0 0 1.6-.8V6.6a1 1 0 0 0-1.6-.8L8 9H5.5A1.5 1.5 0 0 0 4 10.5Z"/><path d="m16.5 9.5 5 5m0-5-5 5"/></svg>
+            </button>
+            <button type="button" id="btn-pause" class="icon-btn glass" data-i18n-title="hud_pause" aria-label="Pause">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.6" y="5" width="3.6" height="14" rx="1.6"/><rect x="13.8" y="5" width="3.6" height="14" rx="1.6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="boss-bar hidden" id="boss-bar">
+          <div class="boss-bar-head">
+            <span class="boss-skull" aria-hidden="true"></span>
+            <span class="boss-name" id="boss-name" data-i18n="boss_name">BARON BOAR</span>
+            <span class="boss-tier hidden" id="boss-tier">II</span>
+            <span class="boss-hint" data-i18n="boss_hint">Target the glowing core!</span>
+          </div>
+          <div class="boss-track"><i id="boss-hp-fill"></i><span class="boss-track-gloss"></span></div>
+          <span class="boss-tag" id="boss-tag" data-i18n="hud_boss">SKY PIRATE AIRSHIP</span>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="hud-evo" id="hud-evo">
+            <span class="evo-emblem" aria-hidden="true"><i></i></span>
+            <span class="evo-body">
+              <span class="hud-label" id="evo-name">CUB</span>
+              <span class="evo-track"><i id="evo-fill"></i><span class="evo-track-gloss"></span></span>
+            </span>
+            <span class="evo-pips" id="evo-pips"><i class="on"></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="hud-row">
+            <div class="hud-power" id="hud-power">
+              <span class="hud-label" data-i18n="hud_power">POWER</span>
+              <span class="power-pips" id="hud-power-pips"><i class="on"></i><i></i><i></i></span>
+            </div>
+            <div class="hud-shield hidden" id="hud-shield">
+              <span class="shield-dot" aria-hidden="true"></span>
+              <span data-i18n="hud_shield">SHIELD</span>
+              <b id="hud-shield-val">12</b>
+            </div>
+            <div class="hud-mod hidden" id="hud-mod">
+              <span class="mod-dot" aria-hidden="true"></span>
+              <span id="hud-mod-name">LASER</span>
+              <b id="hud-mod-val">13</b>
+            </div>
+          </div>
+        </div>
+
+        <p class="hud-hint" id="hud-hint" data-i18n="drag_hint">Hold &amp; drag to fly</p>
+      </div>
+
+      <!-- ==================== BANNER ==================== -->
+      <div id="banner" class="banner hidden" role="status">
+        <div class="banner-wings" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="banner-card">
+          <span class="banner-kicker" id="banner-kicker">CLOUD PATROL</span>
+          <strong class="banner-text" id="banner-text">WAVE 1</strong>
+        </div>
+      </div>
+
+      <!-- ==================== TUTORIAL ==================== -->
+      <section id="tutorial-layer" class="tutorial-layer hidden" data-step="0" aria-live="polite">
+        <div class="tutorial-demos" aria-hidden="true">
+          <div class="tdemo tdemo-drag">
+            <span class="tdemo-trail"></span>
+            <div class="tdemo-plane"><img src="assets/images/sprites/player.webp" alt="" data-art="player" /></div>
+            <div class="tdemo-hand"><svg viewBox="0 0 132 168" aria-hidden="true">
+              <defs>
+                <linearGradient id="glove" x1="0" y1="0" x2="0.3" y2="1">
+                  <stop offset="0" stop-color="#fffdf6"/><stop offset="0.55" stop-color="#ffe9d6"/><stop offset="1" stop-color="#f7c9b0"/>
+                </linearGradient>
+                <linearGradient id="cuff" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ff9d88"/><stop offset="1" stop-color="#e85f57"/>
+                </linearGradient>
+              </defs>
+              <path d="M44 152c-10-8-17-17-23-30-4-9-8-22-10-32-2-8 8-12 13-6l13 17V44c0-15 21-16 22-1v33h4V30c0-15 21-14 21 1v47h4V37c0-14 20-14 20 0v43h4V49c0-13 19-13 19 1v53c0 20-8 35-23 45-14 10-43 12-64 4Z" fill="url(#glove)" stroke="#d98b72" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M43 56c7-4 15-2 17 5" fill="none" stroke="#f0b69e" stroke-width="4" stroke-linecap="round"/>
+              <path d="M70 38c7-3 13-1 15 5" fill="none" stroke="#f0b69e" stroke-width="4" stroke-linecap="round"/>
+              <path d="M50 148c15 6 35 5 49-2 10-5 17-12 22-22v20c-9 12-20 19-34 21-14 2-27 0-37-5Z" fill="url(#cuff)"/>
+              <path d="M58 156c11 4 24 4 36 0" fill="none" stroke="#c94f49" stroke-width="3" stroke-linecap="round"/>
+            </svg></div>
+            <div class="tdemo-mouse"><svg viewBox="0 0 80 116" aria-hidden="true">
+              <defs><linearGradient id="mg" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#fefefe"/><stop offset="1" stop-color="#d8e8f2"/></linearGradient></defs>
+              <path d="M40 4c20 0 32 17 32 42v26c0 23-13 38-32 38S8 95 8 72V46C8 21 20 4 40 4Z" fill="url(#mg)" stroke="#9fb9c8" stroke-width="3"/>
+              <path d="M40 5v34" stroke="#b9cdd9" stroke-width="3" stroke-linecap="round"/>
+              <rect x="32" y="14" width="16" height="22" rx="8" fill="#bfe5f5" stroke="#8fb7ca" stroke-width="2"/>
+              <path d="M40 72v30" stroke="#e6f2f8" stroke-width="3" stroke-linecap="round"/>
+            </svg></div>
+            <span class="tdemo-chip tdemo-chip--a" data-i18n="tutorial_chip_drag">DRAG</span>
+          </div>
+
+          <div class="tdemo tdemo-fire">
+            <div class="tdemo-target"><span></span><span></span><img src="assets/images/sprites/frog.webp" alt="" data-art="frog" /></div>
+            <span class="tdemo-bullet tb1"></span><span class="tdemo-bullet tb2"></span><span class="tdemo-bullet tb3"></span>
+            <span class="tdemo-chip tdemo-chip--b" data-i18n="tutorial_chip_auto">AUTO-FIRE</span>
+            <div class="tdemo-plane tdemo-plane--low"><img src="assets/images/sprites/player.webp" alt="" data-art="player" /></div>
+          </div>
+
+          <div class="tdemo tdemo-pickup">
+            <div class="tdemo-pod"><span class="pod-glow"></span><img src="assets/images/sprites/pickup-shield.webp" alt="" data-art="pickup-shield" /></div>
+            <div class="tdemo-spark s1"></div><div class="tdemo-spark s2"></div><div class="tdemo-spark s3"></div>
+            <div class="tdemo-plane tdemo-plane--side"><img src="assets/images/sprites/player.webp" alt="" data-art="player" /></div>
+            <span class="tdemo-chip tdemo-chip--c" data-i18n="tutorial_chip_grab">GRAB IT</span>
+          </div>
+
+          <div class="tdemo tdemo-dodge">
+            <div class="tdemo-owl"><img src="assets/images/sprites/owl.webp" alt="" data-art="owl" /><span class="owl-warning"></span></div>
+            <span class="tdemo-shot ts1"></span><span class="tdemo-shot ts2"></span>
+            <div class="tdemo-plane tdemo-plane--dodge"><img src="assets/images/sprites/player.webp" alt="" data-art="player" /></div>
+            <div class="tdemo-hand tdemo-hand--swipe"><svg viewBox="0 0 132 168" aria-hidden="true">
+              <path d="M44 152c-10-8-17-17-23-30-4-9-8-22-10-32-2-8 8-12 13-6l13 17V44c0-15 21-16 22-1v33h4V30c0-15 21-14 21 1v47h4V37c0-14 20-14 20 0v43h4V49c0-13 19-13 19 1v53c0 20-8 35-23 45-14 10-43 12-64 4Z" fill="url(#glove)" stroke="#d98b72" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M43 56c7-4 15-2 17 5" fill="none" stroke="#f0b69e" stroke-width="4" stroke-linecap="round"/>
+              <path d="M70 38c7-3 13-1 15 5" fill="none" stroke="#f0b69e" stroke-width="4" stroke-linecap="round"/>
+              <path d="M50 148c15 6 35 5 49-2 10-5 17-12 22-22v20c-9 12-20 19-34 21-14 2-27 0-37-5Z" fill="url(#cuff)"/>
+              <path d="M58 156c11 4 24 4 36 0" fill="none" stroke="#c94f49" stroke-width="3" stroke-linecap="round"/>
+            </svg></div>
+            <span class="tdemo-chip tdemo-chip--d" data-i18n="tutorial_chip_dodge">DODGE</span>
+          </div>
+        </div>
+
+        <div class="tutorial-card" id="tut-card">
+          <div class="tutorial-card-top">
+            <span class="tutorial-step" id="tut-step">STEP 1 / 4</span>
+            <div class="tutorial-dots" id="tut-dots"><i class="on"></i><i></i><i></i><i></i></div>
+          </div>
+          <h2 class="tutorial-title" id="tut-title">DRAG TO FLY</h2>
+          <p class="tutorial-body" id="tut-body">Hold the mouse button anywhere and drag to steer your plane. The guns fire automatically.</p>
+          <div class="tutorial-actions">
+            <button type="button" id="btn-tut-skip" class="btn btn-ghost" data-i18n="tutorial_skip">SKIP</button>
+            <button type="button" id="btn-tut-next" class="btn btn-primary" data-i18n="tutorial_next">GOT IT</button>
+          </div>
+          <div class="tutorial-keys" aria-hidden="true">
+            <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+            <span class="keycap keycap--wide">ARROWS</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== RESULTS ==================== -->
+      <section id="screen-results" class="screen overlay-screen results-screen hidden" aria-label="Flight results">
+        <div class="overlay-dim"></div>
+        <div class="results-card">
+          <div class="results-clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="results-emblem"><img src="assets/images/sprites/emblem.webp" alt="" data-art="emblem" /></div>
+          <p class="results-kicker" data-i18n="brand_sub">CLOUD PATROL</p>
+          <h2 class="results-title" id="res-title" data-i18n="results_lost">SKY DOWN</h2>
+          <div class="results-newbest hidden" id="res-newbest"><span class="newbest-star"></span><span data-i18n="results_new_best">NEW HIGH SCORE!</span></div>
+          <div class="results-score-wrap">
+            <span class="results-score-label" data-i18n="results_score">SCORE</span>
+            <strong class="results-score" id="res-score">0</strong>
+          </div>
+          <div class="results-stats">
+            <div class="results-stat"><span data-i18n="results_best">BEST</span><b id="res-best">0</b></div>
+            <div class="results-stat"><span data-i18n="results_wave">WAVE Reached</span><b id="res-wave">1</b></div>
+            <div class="results-stat"><span data-i18n="results_kills">TAKEDOWNS</span><b id="res-kills">0</b></div>
+            <div class="results-stat results-stat--rank"><span data-i18n="results_rank">RANK</span><b id="res-rank">CUB</b></div>
+          </div>
+          <p class="results-tip" id="res-tip" data-i18n="results_tip">Tip: power-ups stack up to Level 3.</p>
+          <div class="results-actions" id="results-actions">
+            <button type="button" id="btn-res-revive" class="btn btn-mint btn-full hidden" data-i18n="results_revive">WATCH AD · REVIVE</button>
+            <button type="button" id="btn-res-retry" class="btn btn-primary btn-full" data-i18n="results_retry">FLY AGAIN</button>
+            <button type="button" id="btn-res-share" class="btn btn-sky btn-full" data-i18n="results_share">SHARE</button>
+            <button type="button" id="btn-res-home" class="btn btn-ghost btn-full" data-i18n="results_home">HOME</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAUSE ==================== -->
+      <section id="overlay-pause" class="screen overlay-screen hidden" aria-label="Paused">
+        <div class="overlay-dim"></div>
+        <div class="dialog dialog--pause">
+          <div class="dialog-emblem"><img src="assets/images/sprites/emblem.webp" alt="" data-art="emblem" /></div>
+          <h2 class="dialog-title" data-i18n="pause_title">PAUSED</h2>
+          <p class="dialog-sub" data-i18n="pause_sub">The squadron is holding formation.</p>
+          <div class="dialog-actions dialog-actions--grid" id="pause-actions">
+            <button type="button" id="btn-resume" class="btn btn-primary" data-i18n="pause_resume">RESUME</button>
+            <button type="button" id="btn-pause-restart" class="btn btn-sky" data-i18n="pause_restart">RESTART</button>
+            <button type="button" id="btn-pause-settings" class="btn btn-mint" data-i18n="pause_settings">SETTINGS</button>
+            <button type="button" id="btn-pause-home" class="btn btn-ghost" data-i18n="pause_home">HOME</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS ==================== -->
+      <section id="overlay-settings" class="screen overlay-screen hidden" aria-label="Settings">
+        <div class="overlay-dim"></div>
+        <div class="dialog dialog--settings">
+          <button type="button" class="dialog-close" id="btn-settings-x" data-i18n-title="settings_close" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+          <h2 class="dialog-title" data-i18n="settings_title">SETTINGS</h2>
+          <div class="settings-list">
+            <label class="settings-row" for="set-master">
+              <span class="settings-name" data-i18n="settings_audio">SOUND</span>
+              <input type="range" id="set-master" min="0" max="100" step="1" />
+              <output id="set-master-val">80</output>
+            </label>
+            <label class="settings-row" for="set-music">
+              <span class="settings-name" data-i18n="settings_music">MUSIC</span>
+              <input type="range" id="set-music" min="0" max="100" step="1" />
+              <output id="set-music-val">55</output>
+            </label>
+            <label class="settings-row" for="set-sfx">
+              <span class="settings-name" data-i18n="settings_sfx">EFFECTS</span>
+              <input type="range" id="set-sfx" min="0" max="100" step="1" />
+              <output id="set-sfx-val">78</output>
+            </label>
+            <div class="settings-row settings-row--seg">
+              <span class="settings-name" data-i18n="settings_quality">GRAPHICS</span>
+              <div class="segmented" id="seg-quality">
+                <button type="button" data-quality="auto" data-i18n="settings_auto">AUTO</button>
+                <button type="button" data-quality="high" data-i18n="settings_high">HIGH</button>
+                <button type="button" data-quality="low" data-i18n="settings_low">LOW</button>
+              </div>
+            </div>
+            <div class="settings-row settings-row--toggle">
+              <span class="settings-name" data-i18n="settings_motion">MOTION FX</span>
+              <button type="button" id="btn-motion" class="toggle on" role="switch" aria-checked="true"><i></i><span data-i18n="settings_on">ON</span></button>
+            </div>
+            <button type="button" id="btn-tutorial" class="settings-link">
+              <span class="settings-link-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 5.5v13l10-6.5Z"/></svg></span>
+              <span data-i18n="settings_tutorial">REPLAY TUTORIAL</span>
+            </button>
+          </div>
+          <div class="dialog-actions dialog-actions--pair">
+            <button type="button" id="btn-reset" class="btn btn-danger" data-i18n="settings_reset">RESET PROGRESS</button>
+            <button type="button" id="btn-settings-close" class="btn btn-sky" data-i18n="settings_close">CLOSE</button>
+          </div>
+          <p class="settings-toast hidden" id="settings-toast"></p>
+        </div>
+      </section>
+
+      <!-- ==================== HOW TO PLAY ==================== -->
+      <section id="overlay-how" class="screen overlay-screen hidden" aria-label="How to play">
+        <div class="overlay-dim"></div>
+        <div class="dialog dialog--how">
+          <button type="button" class="dialog-close" id="btn-how-x" data-i18n-title="common_close" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+          <p class="dialog-kicker" data-i18n="brand_sub">CLOUD PATROL</p>
+          <h2 class="dialog-title" data-i18n="how_title">HOW TO PLAY</h2>
+          <p class="dialog-sub" data-i18n="how_sub">Four things to know before you take off.</p>
+          <div class="how-list">
+            <article class="how-card">
+              <span class="how-num">01</span>
+              <div class="how-copy">
+                <h3 data-i18n="how_controls_title">STEER WITH A DRAG</h3>
+                <p data-i18n="how_controls_body">Hold anywhere and drag to fly. Release to hover. On desktop, WASD or the arrow keys work too.</p>
+              </div>
+              <div class="how-art how-art--stick" aria-hidden="true"><span class="stick-trail"></span><span class="stick-dot"></span></div>
+            </article>
+            <article class="how-card">
+              <span class="how-num">02</span>
+              <div class="how-copy">
+                <h3 data-i18n="how_enemies_title">KNOW THE SQUADRON</h3>
+                <p data-i18n="how_enemies_body">Frog scouts are fragile. Pig bombers soak damage. Cat aces dive fast. Owl gunners flash red before firing.</p>
+              </div>
+              <div class="how-faces" aria-hidden="true">
+                <span><img src="assets/images/sprites/frog.webp" alt="" data-art="frog" /></span>
+                <span><img src="assets/images/sprites/pig.webp" alt="" data-art="pig" /></span>
+                <span><img src="assets/images/sprites/cat.webp" alt="" data-art="cat" /></span>
+                <span><img src="assets/images/sprites/owl.webp" alt="" data-art="owl" /></span>
+              </div>
+            </article>
+            <article class="how-card">
+              <span class="how-num">03</span>
+              <div class="how-copy">
+                <h3 data-i18n="how_power_title">STACK YOUR POWER</h3>
+                <p data-i18n="how_power_body">Spread pods raise your fire rate up to three levels. Shield pods absorb one hit — then pop.</p>
+              </div>
+              <div class="how-faces how-faces--pods" aria-hidden="true">
+                <span><img src="assets/images/sprites/pickup-spread.webp" alt="" data-art="pickup-spread" /></span>
+                <span><img src="assets/images/sprites/pickup-shield.webp" alt="" data-art="pickup-shield" /></span>
+              </div>
+            </article>
+            <article class="how-card how-card--orbs">
+              <span class="how-num">04</span>
+              <div class="how-copy">
+                <h3 data-i18n="how_orbs_title">GRAB THE BULLET ORBS</h3>
+                <p data-i18n="how_orbs_body">Coloured light orbs rewrite your guns for a countdown: cyan lasers pierce, violet comets home in, green plasma bursts, frost shards slow enemies down.</p>
+              </div>
+              <div class="how-orbs" aria-hidden="true"><i class="orb-laser"></i><i class="orb-homing"></i><i class="orb-plasma"></i><i class="orb-frost"></i></div>
+            </article>
+            <article class="how-card how-card--evo">
+              <span class="how-num">05</span>
+              <div class="how-copy">
+                <h3 data-i18n="how_evo_title">EARN YOUR RANK</h3>
+                <p data-i18n="how_evo_body">Takedowns and wave clears charge the rank bar. Five forms unlock wider shot patterns, a glowing aura and heavier damage.</p>
+              </div>
+              <div class="how-rank" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+            </article>
+            <article class="how-card how-card--boss">
+              <span class="how-num">06</span>
+              <div class="how-copy">
+                <h3 data-i18n="how_boss_title">FACE FIVE FLAGSHIPS</h3>
+                <p data-i18n="how_boss_body">Every four waves a different sky pirate arrives - five bosses, five bullet patterns. Aim for the glowing core.</p>
+              </div>
+              <div class="how-boss" aria-hidden="true"><span class="how-boss-glow"></span><img src="assets/images/sprites/boss.webp" alt="" data-art="boss" /></div>
+            </article>
+          </div>
+          <div class="dialog-actions dialog-actions--single">
+            <button type="button" id="btn-how-close" class="btn btn-primary btn-full" data-i18n="common_close">CLOSE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SHARE ==================== -->
+      <section id="overlay-share" class="screen overlay-screen hidden" aria-label="Share your flight">
+        <div class="overlay-dim"></div>
+        <div class="dialog dialog--share">
+          <button type="button" class="dialog-close" id="share-close" data-i18n-title="common_close" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+          <p class="dialog-kicker" data-i18n="brand_name">SKY BUDDIES</p>
+          <h2 class="dialog-title" data-i18n="share_title">SHARE YOUR FLIGHT</h2>
+          <p class="dialog-sub" id="share-sub" data-i18n="share_sub">Send your best run to the squadron</p>
+
+          <div class="share-poster">
+            <canvas id="share-card-canvas" width="1200" height="630" aria-label="Share card preview"></canvas>
+            <span class="share-poster-glint" aria-hidden="true"></span>
+          </div>
+
+          <label class="share-name-field" for="share-name">
+            <span data-i18n="share_nickname">CALLSIGN (OPTIONAL)</span>
+            <input type="text" id="share-name" maxlength="24" autocomplete="nickname" data-i18n-ph="share_nickname_ph" placeholder="e.g. Captain Pip" />
+          </label>
+
+          <div id="share-platforms" class="share-platforms"></div>
+
+          <div class="share-actions">
+            <button type="button" id="share-copy" class="btn btn-sky">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.4"/><path d="M16 8V6.4A2.4 2.4 0 0 0 13.6 4H6.4A2.4 2.4 0 0 0 4 6.4v8.2A2.4 2.4 0 0 0 6.4 17H8"/></svg>
+              <span data-i18n="share_copy">COPY LINK</span>
+            </button>
+            <button type="button" id="share-download" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M5 17.5V19a1.6 1.6 0 0 0 1.6 1.6h10.8A1.6 1.6 0 0 0 19 19v-1.5"/></svg>
+              <span data-i18n="share_download">SAVE CARD</span>
+            </button>
+          </div>
+          <button type="button" id="share-native" class="share-native hidden" data-i18n="share_native">MORE APPS</button>
+          <p class="share-hint" id="share-hint" data-i18n="share_card_hint">TikTok, Instagram &amp; YouTube have no web share link. Save the card, post it, then paste the copied link.</p>
+          <input type="text" id="share-copy-field" class="share-copy-field hidden" readonly aria-label="Share link" />
+        </div>
+      </section>
+
+      <!-- ==================== DOMAIN LOCK ==================== -->
+      <section id="overlay-domain" class="screen overlay-screen hidden" aria-label="Unauthorized domain">
+        <div class="overlay-dim"></div>
+        <div class="dialog dialog--domain">
+          <div class="domain-radar" aria-hidden="true">
+            <span class="radar-ring r1"></span><span class="radar-ring r2"></span><span class="radar-sweep"></span>
+            <span class="radar-plane"><img src="assets/images/sprites/player.webp" alt="" data-art="player" /></span>
+          </div>
+          <h2 class="dialog-title" data-i18n="domain_title">WRONG AIRSPACE</h2>
+          <p class="dialog-sub" id="domain-body" data-i18n="domain_body">This game is cleared for takeoff on pipygames.com. Redirecting in 3 sec…</p>
+          <span class="domain-host" id="domain-host">localhost</span>
+          <button type="button" id="domain-go" class="btn btn-primary btn-full" data-i18n="domain_go">GO NOW</button>
+        </div>
+      </section>
+
+      <!-- ==================== AD ==================== -->
+      <section id="overlay-ad" class="screen overlay-screen hidden" aria-label="Advertisement">
+        <div class="ad-bg" aria-hidden="true"><span class="ad-cloud a1"></span><span class="ad-cloud a2"></span></div>
+        <div class="ad-card">
+          <div class="ad-prop" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="ad-label" data-i18n="ad_text">ADVERTISEMENT</p>
+          <p class="ad-text" id="ad-text" data-i18n="ad_note">Your flight resumes shortly</p>
+          <div class="ad-dots"><i></i><i></i><i></i></div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <!-- ==================== ROTATE HINT ==================== -->
+      <div id="rotate-hint" class="rotate-hint hidden" aria-hidden="true">
+        <div class="rotate-phone"><span></span></div>
+        <p data-i18n="rotate_hint">Turn your device upright for the full flight</p>
+        <button type="button" id="btn-rotate-close" class="rotate-close" data-i18n="common_close">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
